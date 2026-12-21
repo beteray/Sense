@@ -16,75 +16,75 @@ class Intent:
     lang: str
 
 
+ENGLISH = frozenset(
+    {
+        "a",
+        "and",
+        "are",
+        "can",
+        "could",
+        "describe",
+        "explain",
+        "for",
+        "from",
+        "how",
+        "i",
+        "is",
+        "it",
+        "me",
+        "my",
+        "of",
+        "please",
+        "tell",
+        "that",
+        "the",
+        "this",
+        "to",
+        "what",
+        "when",
+        "where",
+        "why",
+        "with",
+        "you",
+        "your",
+    }
+)
+POLISH = frozenset(
+    {
+        "co",
+        "czy",
+        "dla",
+        "do",
+        "dlaczego",
+        "i",
+        "jak",
+        "jaka",
+        "jakie",
+        "jest",
+        "mam",
+        "mi",
+        "mnie",
+        "na",
+        "od",
+        "po",
+        "polsku",
+        "powiedz",
+        "przez",
+        "to",
+        "w",
+        "z",
+        "za",
+    }
+)
+
+
 def language_of(text, default):
     """Choose a voice for free-form turns. Explicit commands carry their own language."""
     if re.search("[ąćęłńóśźż]", text.lower()):
         return "pl"
     words = set(normalize(text).split())
-    en = len(
-        words.intersection(
-            [
-                "a",
-                "and",
-                "are",
-                "can",
-                "could",
-                "describe",
-                "explain",
-                "for",
-                "from",
-                "how",
-                "i",
-                "is",
-                "it",
-                "me",
-                "my",
-                "of",
-                "please",
-                "tell",
-                "that",
-                "the",
-                "this",
-                "to",
-                "what",
-                "when",
-                "where",
-                "why",
-                "with",
-                "you",
-                "your",
-            ]
-        )
-    )
-    pl = len(
-        words.intersection(
-            [
-                "co",
-                "czy",
-                "dla",
-                "do",
-                "dlaczego",
-                "i",
-                "jak",
-                "jaka",
-                "jakie",
-                "jest",
-                "mam",
-                "mi",
-                "mnie",
-                "na",
-                "od",
-                "po",
-                "polsku",
-                "powiedz",
-                "przez",
-                "to",
-                "w",
-                "z",
-                "za",
-            ]
-        )
-    )
+    en = len(words & ENGLISH)
+    pl = len(words & POLISH)
     return "en" if en > pl else "pl" if pl > en else default
 
 
@@ -212,8 +212,11 @@ def parse(text, default="pl"):
         return Intent(
             "open", APPS[match[2]], "en" if match[1] in ("open", "launch", "start") else "pl"
         )
+    if q.startswith(("pokaz mi ", "pokaz jak ", "show me ", "show how ")):
+        return None
     match = re.fullmatch(
-        r"(pokaz|wskaz|kliknij|show|point to|click) (?:przycisk |the |button )?(.{1,75})", q
+        r"(pokaz|wskaz|kliknij|show|point to|click) (?:przycisk |the button |the |button )?(.{1,75})",
+        q,
     )
     if match:
         lang = "pl" if match[1] in ("pokaz", "wskaz", "kliknij") else "en"

@@ -26,6 +26,8 @@ class Commands(unittest.TestCase):
             "don't open calculator",
             "open notepad and type",
             "open cmd",
+            "show me how to draw",
+            "pokaż mi plan podróży",
             "otwórz ../plik",
             "mute",
             "2 minutes",

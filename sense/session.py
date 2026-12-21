@@ -53,6 +53,7 @@ class Session:
                 await task
 
     async def close(self):
+        parse.cache_clear()
         for key in list(self.jobs):
             await self.stop(key)
 
@@ -111,6 +112,7 @@ class Session:
                 self.pending = None
             if kind == "clear":
                 self.history.clear()
+                parse.cache_clear()
                 self.image = self.selected = None
                 self.windows = []
             elif kind != "cancel":

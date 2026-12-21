@@ -5,6 +5,7 @@ import shutil
 import tarfile
 import tempfile
 import urllib.request
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -21,7 +22,16 @@ SHA256 = {
 def ready(name):
     folder = ROOT / name
     marker = folder / ".verified"
-    return marker.is_file() and marker.read_text() == SHA256[name]
+    files = (
+        ("small-encoder.int8.onnx", "small-decoder.int8.onnx", "small-tokens.txt")
+        if name == ASR
+        else (name.removeprefix("vits-piper-") + ".onnx", "tokens.txt", "espeak-ng-data/phondata")
+    )
+    return (
+        marker.is_file()
+        and marker.read_bytes() == SHA256[name].encode()
+        and all((folder / f).is_file() and (folder / f).stat().st_size > 0 for f in files)
+    )
 
 
 def install(name, cache=None):
@@ -51,6 +61,10 @@ def install(name, cache=None):
                     bundle.extract(item, temp, filter="data")
         folder = Path(temp) / name
         (folder / ".verified").write_text(SHA256[name])
+        if (ROOT / name).exists():
+            backup = ROOT / (name + ".old-" + uuid.uuid4().hex)
+            (ROOT / name).rename(backup)
+            print("Previous incomplete model retained at", backup)
         folder.rename(ROOT / name)
         print(name, "installed", flush=True)
 
