@@ -149,7 +149,7 @@ def main():
         print(key, "PASS" if ok else "FAIL", data, flush=True)
         report["checks"][key] = {"passed": ok, "details": data}
 
-    for module in ("unittest", "tests.speech", "tests.ui"):
+    for module in ("unittest", "tests.speech", "tests.ui", "scripts.cuda_check"):
         check(module, lambda m=module: command(sys.executable, "-m", m))
     check("warm_text", lambda: asyncio.run(measure()), lambda d: d["websocket"]["p95_ms"] <= 30)
     check("Windows UI Automation", window)

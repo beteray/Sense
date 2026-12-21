@@ -1,55 +1,131 @@
 <!doctype html>
 <html lang="pl">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="session" content="__SESSION__">
-  <title>Sense · Local</title>
-  <link rel="icon" href="/mark.svg">
-  <link rel="stylesheet" href="/style.css">
-  <script type="module" src="/app.js"></script>
-</head>
-<body>
-  <header>
-    <div class="brand"><img src="/mark.svg" alt="" width="39" height="39">Sense</div>
-    <button class="status" id="status"><i></i><span data-pl="Lokalnie" data-en="Local"></span></button>
-    <div class="space"></div>
-    <button class="icon" id="new" data-i="new" data-pl="Nowa rozmowa" data-en="New chat" hidden></button>
-    <button class="icon" id="pin" data-i="pin" data-pl="Małe okno na wierzchu" data-en="Compact always-on-top window" aria-pressed="false" hidden></button>
-    <button class="icon" id="sound" data-i="silent" data-pl="Czytaj odpowiedzi" data-en="Read aloud" aria-pressed="false"></button>
-    <button class="icon" id="past" data-i="history" data-pl="Historia sesji" data-en="Session history"></button>
-    <button class="icon" id="prefs" data-i="settings" data-pl="Ustawienia" data-en="Settings"></button>
-  </header>
-  <main>
-    <div id="home">
-      <div id="art"><canvas aria-hidden="true"></canvas></div>
-      <h1 data-pl="W czym mogę pomóc?" data-en="How can I help?"></h1>
-      <p id="subtitle" data-pl="Powiedz lub napisz, co chcesz zrobić." data-en="Speak or type what you’d like to do."></p>
-      <div id="chips">
-        <button data-i="screen" data-pl="Opisz ekran" data-en="Describe screen" id="look"></button>
-        <button data-i="timer" data-pl="Ustaw minutnik" data-en="Set a timer" id="clock"></button>
-        <button data-i="spark" data-pl="Co potrafisz?" data-en="What can you do?" id="help"></button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="session" content="__SESSION__" />
+    <title>Sense · Local</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/mark.svg" alt="" width="39" height="39" />Sense</div>
+      <button class="status" id="status">
+        <i></i><span data-pl="Lokalnie" data-en="Local"></span>
+      </button>
+      <div class="space"></div>
+      <button
+        class="icon"
+        id="new"
+        data-i="new"
+        data-pl="Nowa rozmowa"
+        data-en="New chat"
+        hidden
+      ></button>
+      <button
+        class="icon"
+        id="pin"
+        data-i="pin"
+        data-pl="Małe okno na wierzchu"
+        data-en="Compact always-on-top window"
+        aria-pressed="false"
+        hidden
+      ></button>
+      <button
+        class="icon"
+        id="sound"
+        data-i="silent"
+        data-pl="Czytaj odpowiedzi"
+        data-en="Read aloud"
+        aria-pressed="false"
+      ></button>
+      <button
+        class="icon"
+        id="past"
+        data-i="history"
+        data-pl="Historia sesji"
+        data-en="Session history"
+      ></button>
+      <button
+        class="icon"
+        id="prefs"
+        data-i="settings"
+        data-pl="Ustawienia"
+        data-en="Settings"
+      ></button>
+    </header>
+    <main>
+      <div id="home">
+        <div id="art"><canvas aria-hidden="true"></canvas></div>
+        <h1 data-pl="W czym mogę pomóc?" data-en="How can I help?"></h1>
+        <p
+          id="subtitle"
+          data-pl="Powiedz lub napisz, co chcesz zrobić."
+          data-en="Speak or type what you’d like to do."
+        ></p>
+        <div id="chips">
+          <button data-i="screen" data-pl="Opisz ekran" data-en="Describe screen" id="look"></button>
+          <button data-i="timer" data-pl="Ustaw minutnik" data-en="Set a timer" id="clock"></button>
+          <button data-i="spark" data-pl="Co potrafisz?" data-en="What can you do?" id="help"></button>
+        </div>
       </div>
-    </div>
-    <section id="chat" hidden><div id="messages" role="log" aria-live="polite"></div></section>
-  </main>
-  <footer>
-    <div id="timer" hidden><span data-i="timer"></span><strong></strong><button class="icon" data-i="x" data-pl="Anuluj minutnik" data-en="Cancel timer"></button></div>
-    <form id="box">
-      <div id="attached" hidden><img alt=""><span></span><label><input id="guide" type="checkbox"><b data-pl="Prowadź" data-en="Guide"></b></label><button type="button" class="icon" data-i="x" data-pl="Odłącz" data-en="Remove"></button></div>
-      <div class="inputRow">
-        <button type="button" id="attach" class="icon" data-i="plus" data-pl="Dołącz okno" data-en="Attach window"></button>
-        <textarea rows="1" maxlength="4000" id="text" autocomplete="off" spellcheck="false"></textarea>
-        <button type="button" id="mic" class="icon" data-i="mic" data-pl="Mikrofon" data-en="Microphone"></button>
-        <button id="submit" class="icon primary" data-i="wave" data-pl="Rozpocznij rozmowę głosową" data-en="Start voice conversation"></button>
+      <section id="chat" hidden><div id="messages" role="log" aria-live="polite"></div></section>
+    </main>
+    <footer>
+      <div id="timer" hidden>
+        <span data-i="timer"></span><strong></strong
+        ><button class="icon" data-i="x" data-pl="Anuluj minutnik" data-en="Cancel timer"></button>
       </div>
-    </form>
-    <div id="hint"></div>
-  </footer>
-  <div role="status" id="toast" hidden></div>
-  <dialog id="modal">
-    <div class="dialogHead"><h2></h2><button class="icon" data-i="x" data-pl="Zamknij" data-en="Close"></button></div>
-    <div id="content"></div>
-  </dialog>
-</body>
+      <form id="box">
+        <div id="attached" hidden>
+          <img alt="" /><span></span
+          ><label><input id="guide" type="checkbox" /><b data-pl="Prowadź" data-en="Guide"></b></label
+          ><button type="button" class="icon" data-i="x" data-pl="Odłącz" data-en="Remove"></button>
+        </div>
+        <div class="inputRow">
+          <button
+            type="button"
+            id="attach"
+            class="icon"
+            data-i="plus"
+            data-pl="Dołącz okno"
+            data-en="Attach window"
+          ></button>
+          <textarea
+            rows="1"
+            maxlength="4000"
+            id="text"
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
+          <button
+            type="button"
+            id="mic"
+            class="icon"
+            data-i="mic"
+            data-pl="Mikrofon"
+            data-en="Microphone"
+          ></button>
+          <button
+            id="submit"
+            class="icon primary"
+            data-i="wave"
+            data-pl="Rozpocznij rozmowę głosową"
+            data-en="Start voice conversation"
+          ></button>
+        </div>
+      </form>
+      <div id="hint"></div>
+    </footer>
+    <div role="status" id="toast" hidden></div>
+    <dialog id="modal">
+      <div class="dialogHead">
+        <h2></h2>
+        <button class="icon" data-i="x" data-pl="Zamknij" data-en="Close"></button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+  </body>
 </html>

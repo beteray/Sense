@@ -23,6 +23,7 @@ class Session:
         self.windows = []
         self.voice_guide = False
         self.pending = None
+        self.turn = 0
         self.image = self.selected = None
         self.lang = "pl"
         self.timer = None
@@ -31,6 +32,17 @@ class Session:
         return pl if self.lang == "pl" else en
 
     async def send(self, kind, **data):
+        if kind in {
+            "delta",
+            "done",
+            "error",
+            "transcript",
+            "windows",
+            "attachment",
+            "preview",
+            "speechError",
+        }:
+            data["turn"] = self.turn
         await self.ws.send_json({"type": kind, **data})
 
     async def stop(self, key):
@@ -56,7 +68,17 @@ class Session:
         if not isinstance(msg, dict):
             return
         kind = msg.get("type")
-        if msg.get("lang") in ("pl", "en"):
+        if kind in ("ask", "confirm", "cancel", "clear", "windows", "capture", "voiceSettings"):
+            n = msg.get("turn", 0)
+            if type(n) is not int or not 0 <= n < 2**32:
+                return
+            self.turn = n
+        if msg.get("lang") in ("pl", "en") and kind in (
+            "ask",
+            "windows",
+            "capture",
+            "voiceSettings",
+        ):
             self.lang = msg["lang"]
         if kind in ("shortcuts", "bind", "forget"):
             try:
@@ -96,8 +118,10 @@ class Session:
 
     async def speak(self, msg):
         try:
-            audio = await asyncio.to_thread(voice.synthesize, msg["text"], self.lang)
-            await self.ws.send_bytes(audio)
+            turn = self.turn
+            lang = msg.get("lang", self.lang)
+            audio = await asyncio.to_thread(voice.synthesize, msg["text"], lang)
+            await self.ws.send_bytes(turn.to_bytes(4, "big") + audio)
         except (KeyError, ValueError, RuntimeError, TypeError):
             await self.send("speechError")
 
@@ -302,7 +326,7 @@ class Session:
                 else:
                     async for part in self.brain.stream(text, list(self.history), image):
                         result += part
-                        await self.send("delta", text=part)
+                        await self.send("delta", text=part, lang=self.lang)
                 if not result.strip():
                     raise RuntimeError
             except (ClientError, TimeoutError, RuntimeError, ValueError, KeyError, TypeError):
