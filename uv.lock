@@ -197,6 +197,7 @@ dependencies = [
     { name = "numpy" },
     { name = "pillow" },
     { name = "sherpa-onnx" },
+    { name = "sherpa-onnx-core" },
     { name = "uiautomation", marker = "sys_platform == 'win32'" },
 ]
 
@@ -211,7 +212,8 @@ requires-dist = [
     { name = "aiohttp", specifier = "==3.14.5" },
     { name = "numpy", specifier = ">=2.1,<3" },
     { name = "pillow", specifier = ">=12.2" },
-    { name = "sherpa-onnx", specifier = "==2.0.4" },
+    { name = "sherpa-onnx", specifier = "==1.12.39" },
+    { name = "sherpa-onnx-core", specifier = "==1.12.39" },
     { name = "uiautomation", marker = "sys_platform == 'win32'", specifier = "==2.0.29" },
 ]
 
@@ -223,24 +225,24 @@ dev = [
 
 [[package]]
 name = "sherpa-onnx"
-version = "2.0.4"
+version = "1.12.39"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "sherpa-onnx-core" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f2/e8/bb99d87c3754d549435bb4d07649d02b8f4acdc6fde67320f1ea59f36d49/sherpa_onnx-2.0.4.tar.gz", hash = "sha256:87e02983232e28a948dd5adb75f9bc042645573c73ecb9d8342b259545fd1d00", size = 1294399, upload-time = "2026-12-09T13:55:17.599Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/ae/4560f5f3bd16c59ef4957354134a1081b2e5c866b3869b320ddf756820a1/sherpa_onnx-1.12.39.tar.gz", hash = "sha256:6eacf964f05863f65761ee1681677e815ae024caa1ac0c5ab536bedbc587c8a6", size = 902706, upload-time = "2026-04-17T12:39:27.064Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/43/73/eb35466015d61ef29a1e6f5c10fdc7ebf151108101e58e9082a5243d8f2c/sherpa_onnx-2.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:7b36dccf08068325026bd5424213c531620a2439b0e3486d8846e21a024d7210", size = 5154874, upload-time = "2026-12-09T13:58:09.896Z" },
-    { url = "https://files.pythonhosted.org/packages/3a/a0/496e2d83b04c884fe992bcccce93fc586b11769de85df724111fac96cfec/sherpa_onnx-2.0.4-cp312-cp312-win_amd64.whl", hash = "sha256:ede4c032ce527c953138c226e91228ed987c790987b7ac8c11b37da37ef66779", size = 2838263, upload-time = "2026-12-09T11:23:37.825Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/41/5f035a0d90ad48b014d95948a443e1e55885de2bed64012e9c55e918efe9/sherpa_onnx-1.12.39-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:daa4ded951f7e018990a7508de84906d8abac3177b2a36938f811cc82d996a06", size = 4277879, upload-time = "2026-04-17T12:35:51.304Z" },
+    { url = "https://files.pythonhosted.org/packages/17/28/4866f7a7995b32a0b571f1be07f7728c772df0db2257905a624536c7ec50/sherpa_onnx-1.12.39-cp312-cp312-win_amd64.whl", hash = "sha256:9daf31a85cdc6673fdef2caf98e954a335823fc6279d3d97a9be7474a29f6208", size = 2168504, upload-time = "2026-04-17T13:25:55.68Z" },
 ]
 
 [[package]]
 name = "sherpa-onnx-core"
-version = "2.0.4"
+version = "1.12.39"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/49/72fc824414b42d3f0729f9b6ed7f43c1c506b085b0f927f6217ebcbe6c02/sherpa_onnx_core-2.0.4-py3-none-manylinux2014_x86_64.whl", hash = "sha256:085a997fd0d12f1b0dcc98c72dfeed8127be31d88399fb28122c524cb4585698", size = 11797675, upload-time = "2026-12-09T12:52:37.784Z" },
-    { url = "https://files.pythonhosted.org/packages/17/1c/c257f40d17c228c627961f7d65fbb2aa4397c7393cb6779b99eeb32f9947/sherpa_onnx_core-2.0.4-py3-none-win_amd64.whl", hash = "sha256:c4ae7a06bedc35b52f1278c2dbddd5d33758ae0573a11357bcf87577c8502574", size = 18346926, upload-time = "2026-12-09T10:31:36.427Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/24/0aedab4c00f4e9c1ea93d0f9d21f7bad2d9379333107517d5ddae15282f9/sherpa_onnx_core-1.12.39-py3-none-manylinux2014_x86_64.whl", hash = "sha256:977daafc7f9381f59154fd8f498be66df3fd2f72400c559071774c2ae3807686", size = 9785609, upload-time = "2026-04-17T11:49:36.787Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/5b/83c633fadbdd06b518cef36c1615a978e7188032bd4fc39c136475ae429b/sherpa_onnx_core-1.12.39-py3-none-win_amd64.whl", hash = "sha256:de09e871c7f2b6a1d870b7cc9df9339404528370c48bb12f24240bd448c2907e", size = 15632713, upload-time = "2026-04-17T11:51:03.054Z" },
 ]
 
 [[package]]
