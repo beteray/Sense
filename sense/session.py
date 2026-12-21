@@ -14,7 +14,8 @@ from .commands import answer, language_of, normalize, parse
 
 
 class Session:
-    def __init__(self, ws, brain):
+    def __init__(self, ws, brain, shortcuts):
+        self.shortcuts = shortcuts
         self.ws = ws
         self.brain = brain
         self.jobs = {}
@@ -57,7 +58,16 @@ class Session:
         kind = msg.get("type")
         if msg.get("lang") in ("pl", "en"):
             self.lang = msg["lang"]
-        if kind == "status":
+        if kind in ("shortcuts", "bind", "forget"):
+            try:
+                if kind != "shortcuts":
+                    self.shortcuts.change(msg["name"], msg["steps"] if kind == "bind" else None)
+                await self.send(
+                    "shortcuts", entries=self.shortcuts.entries, invalid=self.shortcuts.invalid
+                )
+            except (KeyError, ValueError, OSError, TypeError):
+                await self.send("shortcutError")
+        elif kind == "status":
             await self.send(
                 "status",
                 model=await self.brain.available(),
@@ -260,7 +270,26 @@ class Session:
         self.image = self.selected = None
         self.lang = language_of(text, self.lang)
         intent = None if image else parse(text, self.lang)
-        if intent:
+        steps = None if image or intent else self.shortcuts.lookup(text)
+        if steps:
+            route = "local"
+            if not desktop.WINDOWS and any(
+                i.kind in desktop.MEDIA or i.kind == "open" for i in steps
+            ):
+                result = self.tr("Ten skrót wymaga Windows 11.", "This shortcut needs Windows 11.")
+            else:
+                lines = []
+                for i in steps:
+                    try:
+                        lines.append(await self.fast(i))
+                    except OSError:
+                        lines.append(
+                            self.tr("Zatrzymano na kroku ", "Stopped at step ")
+                            + str(len(lines) + 1)
+                        )
+                        break
+                result = "\n".join(lines)
+        elif intent:
             self.lang = intent.lang
             result = await self.fast(intent)
             route = "local"

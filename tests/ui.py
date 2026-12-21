@@ -12,6 +12,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright, expect
 
 from sense.server import Server
+from sense.shortcuts import Shortcuts
 from sense.voice import synthesize
 
 
@@ -51,6 +52,16 @@ async def verify(browser, path):
     await page.locator("#timer button").click()
     await expect(page.locator("#timer")).to_be_hidden()
     await page.locator("#prefs").click()
+    await page.locator("#shortcuts").click()
+    await page.locator("#phrase").fill("Test przepływu")
+    await page.locator("#steps").fill("12 * 8\n15 - 5")
+    await page.locator("#savePhrase").click()
+    await expect(page.locator(".recipe")).to_have_count(1)
+    await page.keyboard.press("Escape")
+    await page.locator("#text").fill("Test przepływu")
+    await page.locator("#text").press("Enter")
+    await expect(page.locator(".reply p").last).to_have_text("96\n10")
+    await page.locator("#prefs").click()
     await page.locator("select").select_option("en")
     await page.keyboard.press("Escape")
     await page.locator("#new").click()
@@ -72,7 +83,8 @@ async def verify(browser, path):
 
 
 async def main():
-    server = await Server().start(warm=False)
+    directory = tempfile.TemporaryDirectory()
+    server = await Server(Shortcuts(Path(directory.name) / "phrases.json")).start(warm=False)
     try:
         with tempfile.TemporaryDirectory() as tmp:
             sample_path = Path(tmp) / "speech.wav"
@@ -98,6 +110,7 @@ async def main():
                     await browser.close()
     finally:
         await server.close()
+        directory.cleanup()
 
 
 if __name__ == "__main__":

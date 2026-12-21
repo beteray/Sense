@@ -95,8 +95,38 @@ function row(key, control) {
   const line=el("label","row");
   line.append(el("span","",key),control); content.append(line);
 }
+function shortcuts(msg) {
+  dialog(tr("Moje skróty","My shortcuts"));
+  if(msg.invalid){
+    content.append(el("p","",tr("Nie można odczytać shortcuts.json. Dane pozostały bez zmian.","Cannot read shortcuts.json. Your data is unchanged.")));
+    return;
+  }
+  content.append(el("p","",tr("Wpisz własną frazę i do czterech poleceń, po jednym w wierszu. Po zapisaniu wypowiedz frazę, aby wykonać wszystkie kroki.","Type a phrase and up to four commands, one per line. After saving, say the phrase to run all steps.")));
+  const name=el("input"), steps=el("textarea");
+  name.id="phrase";name.maxLength=70;
+  name.ariaLabel=tr("Moja fraza","My phrase");name.placeholder=tr("Tryb skupienia","Focus mode");
+  steps.id="steps";steps.rows=3;steps.maxLength=483;
+  steps.ariaLabel=tr("Polecenia","Commands");
+  steps.placeholder=tr("Otwórz Notatnik\nUstaw minutnik na 25 minut","Open Notepad\nSet timer for 25 minutes");
+  const save=button(tr("Zapisz na tym komputerze","Save on this computer"),()=>{
+    send("bind",{name:name.value.trim(),steps:steps.value.split("\n").map(v=>v.trim()).filter(Boolean)});
+  },"pill");
+  save.id="savePhrase";
+  content.append(name,steps,el("p","",tr("Dostępne są aplikacje, multimedia, minutnik, czas, data i obliczenia.","Supports apps, media, timer, time, date and math.")),save);
+  for(const [key,values] of Object.entries(msg.entries)) {
+    const line=el("div","row recipe"), details=el("div");
+    details.append(el("strong","",key),el("p","",values.join(" → ")));
+    const remove=button(tr("Usuń","Delete"),()=>{
+      remove.textContent=tr("Potwierdź","Confirm");remove.onclick=()=>send("forget",{name:key});
+    });
+    line.append(details,remove);content.append(line);
+  }
+}
+
 function settings() {
   dialog(tr("Ustawienia","Settings"));
+  const custom=button(tr("Moje skróty","My shortcuts"),()=>send("shortcuts"));
+  custom.id="shortcuts";content.append(custom);
   const lang=el("select");
   for (const [v,t] of [["pl","Polski"],["en","English"]]) lang.add(new Option(t,v,false,v===state.lang));
   lang.onchange=()=>{state.lang=lang.value;translate();settings()};
@@ -367,6 +397,11 @@ ws.onmessage=({data})=>{
   if(data instanceof ArrayBuffer)return play(data);
   const msg=JSON.parse(data);
   switch(msg.type){
+    case "shortcuts":shortcuts(msg);break;
+    case "shortcutError":
+      content.querySelector(".problem")?.remove();
+      content.append(el("p","problem",tr("Sprawdź, czy fraza jest nowa, ma co najmniej trzy znaki i zawiera tylko obsługiwane kroki.","Use a new phrase of at least three characters and supported steps only.")));
+      break;
     case "pinned":$("#pin").setAttribute("aria-pressed",String(msg.compact));break;
     case "pinError":toast(tr("Nie znaleziono okna Sense.","Sense window unavailable."));break;
     case "ready":$("#pin").hidden=!msg.pin;$("#pin").setAttribute("aria-pressed",String(msg.compact));state.connected=true;state.hotkey=msg.hotkey;render();break;

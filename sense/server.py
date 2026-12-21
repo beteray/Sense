@@ -12,6 +12,7 @@ from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 from . import desktop, voice
 from .brain import Brain
 from .session import Session
+from .shortcuts import Shortcuts
 
 STATIC = Path(__file__).with_name("static")
 POLICY = (
@@ -22,7 +23,8 @@ POLICY = (
 
 
 class Server:
-    def __init__(self):
+    def __init__(self, shortcuts=None):
+        self.shortcuts = shortcuts or Shortcuts()
         self.token = secrets.token_urlsafe(32)
         self.pid = self.restore = None
         self.sessions = []
@@ -102,7 +104,7 @@ class Server:
             raise web.HTTPForbidden
         ws = web.WebSocketResponse(protocols=[self.token], max_msg_size=810000, heartbeat=25)
         await ws.prepare(request)
-        s = Session(ws, self.brain)
+        s = Session(ws, self.brain, self.shortcuts)
         self.sessions.append(s)
         self.connected.set()
         self.closed.clear()

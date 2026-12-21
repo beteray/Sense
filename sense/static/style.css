@@ -133,3 +133,10 @@ input[type=checkbox] {width:18px;height:18px;accent-color:var(--blue)}
   .user,#messages {font-size:14px}
   footer {margin-top:5px}
 }
+#steps,#phrase {width:100%;padding:12px;background:#f4f6fb;border:1px solid var(--line);border-radius:12px;font-size:15px;margin-top:3px}
+#steps {min-height:84px;flex:auto;resize:vertical}
+#steps:focus-visible {border-color:var(--blue)}
+.recipe div {overflow-wrap:anywhere;min-width:0}
+.recipe button,#content .problem {color:#b83142}
+.recipe {padding-top:12px}
+#shortcuts {color:var(--blue)}

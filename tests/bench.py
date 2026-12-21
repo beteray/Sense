@@ -4,11 +4,14 @@ import asyncio
 import json
 import math
 import platform
+import tempfile
 import time
+from pathlib import Path
 
 from aiohttp import ClientSession
 
 from sense.server import Server
+from sense.shortcuts import Shortcuts
 
 
 def stats(values):
@@ -26,7 +29,8 @@ async def measure(n=1000):
         ("Co potrafisz?", "Spróbuj"),
         ("Help", "Try"),
     ]
-    server = await Server().start(warm=False)
+    directory = tempfile.TemporaryDirectory()
+    server = await Server(Shortcuts(Path(directory.name) / "phrases.json")).start(warm=False)
     try:
         loopback, engine = [], []
         async with (
@@ -56,6 +60,7 @@ async def measure(n=1000):
         }
     finally:
         await server.close()
+        directory.cleanup()
 
 
 if __name__ == "__main__":

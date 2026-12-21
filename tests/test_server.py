@@ -2,18 +2,25 @@
 
 import asyncio
 import json
+import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from aiohttp import ClientSession, WSServerHandshakeError, web
 
 from sense.brain import MODEL
 from sense.server import Server
+from sense.shortcuts import Shortcuts
 
 
 class Connection(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
-        self.server = await Server().start(warm=False)
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.server = await Server(Shortcuts(Path(directory.name) / "phrases.json")).start(
+            warm=False
+        )
         self.addAsyncCleanup(self.server.close)
         self.http = ClientSession()
         self.addAsyncCleanup(self.http.close)
