@@ -1,0 +1,17 @@
+# Decyzje projektowe Sense
+
+Przegląd publicznego kodu pod wskazanymi rewizjami. Nie uruchamialiśmy tych aplikacji na tym samym PC. Opisy ich architektury nie są pomiarami wydajności. Nazwa Echo nie wskazuje jednoznacznie repozytorium, dlatego uwzględniamy kilka wariantów.
+
+| Projekt i sprawdzone pliki | Jak to działa | Decyzja dla Sense |
+| --- | --- | --- |
+| [Freefall](https://github.com/walidboulanouar/freefall/tree/67d375713405aab12cea4bc5eadab121d822af71/src/freefall) · audio/early.py, brain/loop.py, brain/stream_guard.py, safety/gate.py | Wstępna transkrypcja podczas pauzy jest odrzucana po powrocie mowy. Planer strumieniuje wiersze komend. Osobna warstwa pilnuje powtórzeń, stanu okna i ryzyka. | Pokazuj tekst od pierwszego fragmentu. Nie wykonuj niepełnej wypowiedzi. Ogranicz komendy lokalne do jawnego słownika. |
+| [Benson](https://github.com/kenveroworks/benson/tree/5fddf0384b0a15150c43ad5a131fa392a2e3dd78/windows/src/Benson.Core) · VoiceTurnPolicy, StreamingActionScanner, ActionJournal | Analizator śledzi stan JSON i zwraca całe kroki przed końcem odpowiedzi. Polityka głosu rozróżnia wybudzenie i przerwanie. Dziennik przechowuje m.in. okno i długość wprowadzonego tekstu. | Jedna aktywna tura na połączenie. Przerwanie unieważnia oczekujące działanie. Dla czynności nieodwracalnych preferuj podgląd nad obietnicą cofnięcia. |
+| [LocalDive](https://github.com/EschatiaLabs/localdive/tree/c3d7956ab7fc6c24bca4370edffbee607d39085e/src/localdive) · agent/route.py, voice/listener.py, voice/echo.py, docs/architecture.md | Najpierw parser, potem klasyfikacja act/show/answer/ask. Drzewo dostępności i obraz pozwalają zawęzić wybór. Filtr echa estymuje opóźnienie urządzeń, detektor mowy ma bufor przed pierwszym słowem. | Zacznij od poleceń bez modelu. Do wskazywania użyj rzeczywistych prostokątów Windows UI Automation. Mikrofon i odczyt odpowiedzi rozdziel w czasie. |
+| [Echo](https://github.com/Precision-Recall/Echo/tree/fcb136b15c12a9f4baa20470ec90ecbcbfe60e52/src/agent) · task_router.py, voice_agent.py | Zdalny klasyfikator Gemini Flash wybiera prostą lub złożoną ścieżkę, po błędach może eskalować do planera. | Żadnego zdalnego klasyfikatora. Rozpoznana intencja trafia prosto do funkcji. Pozostałe wypowiedzi dostaje lokalny model. |
+| [Brahma Echo](https://github.com/titechprabhasolutions/Brahma-Echo/tree/33d758bdf976f2bc65abe2d45d3cc65a350d1567) · main.py, actions/computer_control.py | Windows, Gemini Live, szeroki zestaw narzędzi i skróty dla głośności. | Zachowaj niezależność sterowania multimediami od modelu. Bez otwartego wykonawcy kodu ani dostępu modelu do powłoki. |
+| [Echo for Skydive](https://github.com/priyank003/echo-for-skydive/tree/769e5baae44b391dcb978f5c6f8b0799790902b1) · README | Dodatek czyta odpowiedzi przez OCR na Macu. | Gdy aplikacja ma tekst, przekazuj go wprost do syntezy. |
+| [DeskDive](https://github.com/lymvista/DeskDive/tree/49f84c1a414c021e6101989fbe41bdb88480428e/src) · audio/wasapi.rs, screenshots.rs | Nadzór nad pierwszą próbką i powrotem urządzenia, anulowanie, weryfikacja tożsamości przed zapisem zrzutu. | Oddziel zgodę na obserwację od sterowania. Zrzuty na żądanie w pamięci, bez archiwum klatek. |
+
+## Cel 30 ms
+
+Weryfikuj oddzielnie czas od gotowego tekstu do wyniku funkcji, czas połączenia lokalnego z UI, rozpoznanie mowy, pierwszy token, syntezę i reakcję aplikacji w Windows. Bufor ciszy kończącej wypowiedź sam może trwać kilkaset ms. Pojedyncza liczba obejmująca te scenariusze ukryłaby opóźnienia.

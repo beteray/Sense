@@ -1,0 +1,22 @@
+[project]
+name = "sense-local"
+version = "0.1.0"
+description = "Local Polish and English desktop assistant for Windows 11"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "aiohttp==3.14.5",
+  "numpy>=2.1,<3",
+  "pillow>=12.2",
+  "sherpa-onnx==2.0.4",
+  "uiautomation==2.0.29; sys_platform == 'win32'",
+]
+
+[dependency-groups]
+dev = ["playwright==1.62.0", "ruff>=0.14"]
+
+[tool.uv]
+package = false
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.ruff]
+line-length = 100
