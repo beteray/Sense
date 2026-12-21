@@ -1,10 +1,10 @@
 """In-memory mono PCM16 ↔ text. The caller serializes model access in worker threads."""
 
-from functools import lru_cache
 import io
-import wave
 import re
 import threading
+import wave
+from functools import lru_cache
 
 import numpy as np
 import sherpa_onnx as sherpa

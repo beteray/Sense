@@ -3,7 +3,9 @@
 import io
 import time
 import wave
+
 import numpy as np
+
 from sense import voice
 
 

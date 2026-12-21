@@ -1,12 +1,12 @@
 """The only network-enabled installer for speech models. No downloads on import."""
 
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 import hashlib
 import shutil
 import tarfile
 import tempfile
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / ".models"
 ASR = "sherpa-onnx-whisper-small"
@@ -43,9 +43,12 @@ def install(name, cache=None):
                 raise ValueError(f"{name}: SHA256 mismatch")
         with tarfile.open(archive, "r|bz2") as bundle:
             for item in bundle:
-                if item.isfile() and item.name.startswith(name + "/"):
-                    if name != ASR or item.name.endswith((".int8.onnx", "tokens.txt")):
-                        bundle.extract(item, temp, filter="data")
+                if (
+                    item.isfile()
+                    and item.name.startswith(name + "/")
+                    and (name != ASR or item.name.endswith((".int8.onnx", "tokens.txt")))
+                ):
+                    bundle.extract(item, temp, filter="data")
         folder = Path(temp) / name
         (folder / ".verified").write_text(SHA256[name])
         folder.rename(ROOT / name)
