@@ -7,6 +7,7 @@ const el = (name, cls, text) => {
   return node;
 };
 const paths = {
+  pin:"M4 4h16v16H4zM10 11h7v6h-7z",
   new:"M13 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-8 M9 15l1-4 9-9 3 3-9 9z",
   history:"M3 4v5h5 M3.5 9a9 9 0 1 1 .8 8 M12 7v5l3 2",
   settings:"M3 7h3m4 0h11M3 17h11m4 0h3 M10 7a2.5 2.5 0 1 0-5 0 2.5 2.5 0 1 0 5 0M19 17a2.5 2.5 0 1 0-5 0 2.5 2.5 0 1 0 5 0",
@@ -176,6 +177,21 @@ function reset() {
   field.value="";resize();field.focus();
 }
 $("#new").onclick=reset;
+$("#pin").onclick=()=>ws.send(JSON.stringify({type:"pin"}));
+$("#attached img").onclick=()=>{
+  dialog($("#attached span").textContent);
+  const img=el("img","preview large");
+  img.src=$("#attached img").src;
+  img.alt=$("#attached span").textContent;
+  content.append(img);
+};
+$("#guide").onchange=()=>{
+  if($("#guide").checked){
+    field.value="";field.placeholder=tr("Jaki jest Twój cel w tym oknie?","What’s your goal in this window?");
+    toast(tr("Wskażę przycisk. Kliknięcie wymaga potwierdzenia.","I’ll suggest a control. You confirm each click."));
+    field.focus();
+  } else render();
+};
 $("#attached button").onclick=detach;
 function resize() {
   field.style.height="46px";field.style.height=Math.max(46,field.scrollHeight)+"px";render();
@@ -189,7 +205,7 @@ function ask(value) {
   halt();state.busy=true;field.value="";resize();
   $("#attached").hidden=true;$("#attached img").removeAttribute("src");
   createReply(value.trim());t0=performance.now();
-  send("ask",{text:value.trim()});
+  send("ask",{text:value.trim(),guide:$("#guide").checked});
 }
 $("#box").onsubmit=e=>{
   e.preventDefault();
@@ -286,7 +302,7 @@ async function listen(continuous=false) {
       if(voice<4){halt();toast(tr("Nie wykryto mowy.","No speech detected."));return}
       const pcm=new Int16Array(frames.length*512);
       frames.forEach((f,i)=>pcm.set(f,512*i));
-      state.busy=true;render();ws.send(pcm);
+      state.busy=true;render();send("voiceSettings",{guide:$("#guide").checked});ws.send(pcm);
     }
     recording.done=done;
     node.port.onmessage=({data})=>{
@@ -351,7 +367,9 @@ ws.onmessage=({data})=>{
   if(data instanceof ArrayBuffer)return play(data);
   const msg=JSON.parse(data);
   switch(msg.type){
-    case "ready":state.connected=true;state.hotkey=msg.hotkey;render();break;
+    case "pinned":$("#pin").setAttribute("aria-pressed",String(msg.compact));break;
+    case "pinError":toast(tr("Nie znaleziono okna Sense.","Sense window unavailable."));break;
+    case "ready":$("#pin").hidden=!msg.pin;$("#pin").setAttribute("aria-pressed",String(msg.compact));state.connected=true;state.hotkey=msg.hotkey;render();break;
     case "status":statusInfo=msg;if(modal.open && content.querySelector("select"))settings();break;
     case "transcript":
       $("#attached").hidden=true;$("#attached img").removeAttribute("src");
@@ -372,7 +390,7 @@ ws.onmessage=({data})=>{
         modal.close();state.busy=true;render();send("capture",{index});
       },"entry")));break;
     case "attachment":
-      $("#attached").hidden=false;$("#attached img").src="data:image/jpeg;base64,"+msg.image;
+      $("#guide").checked=false;$("#attached").hidden=false;$("#attached img").src="data:image/jpeg;base64,"+msg.image;
       $("#attached span").textContent=msg.title;
       if(!field.value.trim())field.value=tr("Opisz, co widzisz w tym oknie.","Describe what you see in this window.");
       state.busy=false;resize();field.focus();field.select();break;

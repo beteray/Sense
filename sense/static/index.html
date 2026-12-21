@@ -15,6 +15,7 @@
     <button class="status" id="status"><i></i><span data-pl="Lokalnie" data-en="Local"></span></button>
     <div class="space"></div>
     <button class="icon" id="new" data-i="new" data-pl="Nowa rozmowa" data-en="New chat" hidden></button>
+    <button class="icon" id="pin" data-i="pin" data-pl="Małe okno na wierzchu" data-en="Compact always-on-top window" aria-pressed="false" hidden></button>
     <button class="icon" id="sound" data-i="silent" data-pl="Czytaj odpowiedzi" data-en="Read aloud" aria-pressed="false"></button>
     <button class="icon" id="past" data-i="history" data-pl="Historia sesji" data-en="Session history"></button>
     <button class="icon" id="prefs" data-i="settings" data-pl="Ustawienia" data-en="Settings"></button>
@@ -35,7 +36,7 @@
   <footer>
     <div id="timer" hidden><span data-i="timer"></span><strong></strong><button class="icon" data-i="x" data-pl="Anuluj minutnik" data-en="Cancel timer"></button></div>
     <form id="box">
-      <div id="attached" hidden><img alt=""><span></span><button type="button" class="icon" data-i="x" data-pl="Odłącz" data-en="Remove"></button></div>
+      <div id="attached" hidden><img alt=""><span></span><label><input id="guide" type="checkbox"><b data-pl="Prowadź" data-en="Guide"></b></label><button type="button" class="icon" data-i="x" data-pl="Odłącz" data-en="Remove"></button></div>
       <div class="inputRow">
         <button type="button" id="attach" class="icon" data-i="plus" data-pl="Dołącz okno" data-en="Attach window"></button>
         <textarea rows="1" maxlength="4000" id="text" autocomplete="off" spellcheck="false"></textarea>

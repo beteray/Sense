@@ -24,6 +24,7 @@ POLICY = (
 class Server:
     def __init__(self):
         self.token = secrets.token_urlsafe(32)
+        self.pid = self.restore = None
         self.sessions = []
         self.hotkey = False
         self.closed = asyncio.Event()
@@ -106,13 +107,27 @@ class Server:
         self.connected.set()
         self.closed.clear()
         try:
-            await s.send("ready", windows=desktop.WINDOWS, hotkey=self.hotkey)
+            await s.send(
+                "ready",
+                windows=desktop.WINDOWS,
+                hotkey=self.hotkey,
+                pin=bool(self.pid),
+                compact=bool(self.restore),
+            )
             async for msg in ws:
                 if msg.type == WSMsgType.BINARY:
                     await s.dispatch(msg.data)
                 elif msg.type == WSMsgType.TEXT and len(msg.data) < 20000:
                     with suppress(ValueError, RecursionError):
-                        await s.dispatch(json.loads(msg.data))
+                        data = json.loads(msg.data)
+                        if self.pid and data == {"type": "pin"}:
+                            try:
+                                self.restore = desktop.resize_app(self.pid, self.restore)
+                                await s.send("pinned", compact=bool(self.restore))
+                            except OSError:
+                                await s.send("pinError")
+                        else:
+                            await s.dispatch(data)
         finally:
             self.sessions.remove(s)
             await s.close()

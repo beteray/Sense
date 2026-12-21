@@ -20,7 +20,7 @@ def launch(url):
             edge = Path(os.environ[folder]) / "Microsoft/Edge/Application/msedge.exe"
             if edge.is_file():
                 profile = Path(os.environ["LOCALAPPDATA"]) / "Sense" / "Web"
-                subprocess.Popen(
+                child = subprocess.Popen(
                     [
                         str(edge),
                         f"--app={url}",
@@ -33,7 +33,7 @@ def launch(url):
                         "--disable-features=msEdgeFirstRunExperience",
                     ]
                 )
-                return
+                return child.pid
     webbrowser.open(url)
 
 
@@ -45,7 +45,7 @@ async def main():
                 print("Sense", server.url, flush=True)
                 await asyncio.Event().wait()
             else:
-                launch(server.url)
+                server.pid = launch(server.url)
                 await asyncio.wait_for(server.connected.wait(), 90)
                 while True:
                     await server.closed.wait()

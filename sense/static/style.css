@@ -119,3 +119,17 @@ input[type=checkbox] {width:18px;height:18px;accent-color:var(--blue)}
   h1 {font-size:24px}
 }
 @media (prefers-reduced-motion:reduce) {* {animation:none!important;transition:none!important}}
+#attached img {cursor:zoom-in}
+#attached label {display:flex;align-items:center;gap:4px;cursor:pointer}
+#guide {width:15px;height:15px;accent-color:var(--blue)}
+#attached b {font-weight:500}
+@media (max-width:435px) {header .status {display:none}}
+@media (max-height:415px) {
+  h1 {display:none}
+  #home {margin:0}
+  #messages {padding-top:10px;gap:14px}
+  .reply {gap:6px}
+  .reply>img {width:21px;height:21px}
+  .user,#messages {font-size:14px}
+  footer {margin-top:5px}
+}

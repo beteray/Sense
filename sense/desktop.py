@@ -160,6 +160,11 @@ def worker(request):
     if kind == "capture":
         return {"image": capture(w), "title": w["title"]}
     items = list(nodes(w))
+    if kind == "candidates":
+        # Ambiguous labels are excluded even when the controls have different positions.
+        labels = [normalize(m["label"].replace("&", "")) for m, _ in items]
+        unique = [m for (m, _), label in zip(items, labels) if label and labels.count(label) == 1]
+        return {"items": unique[:60]}
     if kind == "controls":
         return {"labels": [m["label"] for m, _ in items][:50], "title": w["title"]}
     meta, control = resolve(items, request["target"])
@@ -207,3 +212,42 @@ def inspect_window(kind, **kwargs):
 
 if __name__ == "__main__":
     print(json.dumps(worker(json.load(sys.stdin))))
+
+
+def resize_app(pid, restore=None):
+    """Pin only our app window. Do not touch the user's regular browser windows."""
+    user = ctypes.windll.user32
+    handles = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def visit(handle, _):
+        hwnd = wintypes.HWND(handle)
+        owner = wintypes.DWORD()
+        user.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        if owner.value == pid and user.IsWindowVisible(hwnd):
+            title = ctypes.create_unicode_buffer(512)
+            user.GetWindowTextW(hwnd, title, len(title))
+            if TITLE in title.value:
+                handles.append(hwnd)
+        return True
+
+    user.EnumWindows(visit, 0)
+    if len(handles) != 1:
+        raise OSError("Sense app window unavailable")
+    hwnd = handles[0]
+    if restore:
+        if not user.SetWindowPos(hwnd, -2, *restore[:4], 0x40):
+            raise OSError("Window restore failed")
+        if restore[4]:
+            user.ShowWindow(hwnd, 3)
+        return None
+    zoomed = user.IsZoomed(hwnd)
+    if zoomed:
+        user.ShowWindow(hwnd, 9)
+    bounds = wintypes.RECT()
+    if not user.GetWindowRect(hwnd, ctypes.byref(bounds)):
+        raise OSError("Unable to find window position")
+    w, h = bounds.right - bounds.left, bounds.bottom - bounds.top
+    if not user.SetWindowPos(hwnd, -1, bounds.right - min(w, 440), bounds.top, 440, 440, 0x40):
+        raise OSError("Pin failed")
+    return (bounds.left, bounds.top, w, h, zoomed)

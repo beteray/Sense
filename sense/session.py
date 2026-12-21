@@ -10,7 +10,7 @@ from contextlib import suppress
 from aiohttp import ClientError
 
 from . import desktop, voice
-from .commands import answer, parse
+from .commands import answer, language_of, normalize, parse
 
 
 class Session:
@@ -20,8 +20,9 @@ class Session:
         self.jobs = {}
         self.history = deque(maxlen=12)
         self.windows = []
+        self.voice_guide = False
         self.pending = None
-        self.image = None
+        self.image = self.selected = None
         self.lang = "pl"
         self.timer = None
 
@@ -46,7 +47,10 @@ class Session:
         if isinstance(msg, bytes):
             await self.stop("turn")
             self.pending = None
-            self.jobs["turn"] = asyncio.create_task(self.run({"type": "audio", "pcm": msg}))
+            self.jobs["turn"] = asyncio.create_task(
+                self.run({"type": "audio", "pcm": msg, "guide": self.voice_guide})
+            )
+            self.voice_guide = False
             return
         if not isinstance(msg, dict):
             return
@@ -64,8 +68,10 @@ class Session:
         elif kind == "speak":
             await self.stop("speech")
             self.jobs["speech"] = asyncio.create_task(self.speak(msg))
+        elif kind == "voiceSettings":
+            self.voice_guide = msg.get("guide") is True
         elif kind == "detach":
-            self.image = None
+            self.image = self.selected = None
         elif kind in ("ask", "confirm", "cancel", "clear", "windows", "capture"):
             await self.stop("turn")
             await self.stop("speech")
@@ -73,7 +79,7 @@ class Session:
                 self.pending = None
             if kind == "clear":
                 self.history.clear()
-                self.image = None
+                self.image = self.selected = None
                 self.windows = []
             elif kind != "cancel":
                 self.jobs["turn"] = asyncio.create_task(self.run(msg))
@@ -134,29 +140,50 @@ class Session:
                 + "\n"
                 + (" · ".join(info["labels"]) or self.tr("Brak przycisków.", "No buttons."))
             )
+        return await self.preview(info, intent.arg, kind == "click")
+
+    async def preview(self, info, target, request_click):
         label = info["meta"]["label"]
         title = info["window"]["title"]
         token = None
-        if kind == "click" and info["canInvoke"]:
+        if request_click and info["canInvoke"]:
             token = secrets.token_urlsafe(16)
             self.pending = (
                 token,
                 {
                     "window": info["window"],
-                    "target": intent.arg,
+                    "target": target,
                     "expected": info["meta"],
                     "expires": time.monotonic() + 25,
                 },
             )
         await self.send("preview", image=info["image"], token=token, title=title, label=label)
         result = f"{title} · {label}"
-        if kind == "click":
+        if request_click:
             result += (
                 self.tr(" — potwierdź kliknięcie.", " — confirm click.")
                 if token
                 else self.tr(" — dostępny tylko podgląd.", " — preview only.")
             )
         return result
+
+    async def guide(self, goal, window, image):
+        info = await asyncio.to_thread(desktop.inspect_window, "candidates", window=window)
+        entries = info["items"]
+        index, tip = await self.brain.guide(goal, [m["label"] for m in entries], image)
+        if not index:
+            return tip
+        chosen = entries[index - 1]
+        target = normalize(chosen["label"].replace("&", ""))
+        current = await asyncio.to_thread(
+            desktop.inspect_window, "click", window=window, target=target
+        )
+        if current.get("meta") != chosen:
+            return self.tr(
+                "Okno się zmieniło. Dołącz je ponownie.", "Window changed. Attach it again."
+            )
+        caption = await self.preview(current, target, True)
+        return tip + "\n" + caption
 
     async def list_windows(self):
         info = await asyncio.to_thread(desktop.inspect_window, "windows")
@@ -184,6 +211,7 @@ class Session:
                 self.windows = []
                 info = await asyncio.to_thread(desktop.inspect_window, "capture", window=window)
                 self.image = info["image"]
+                self.selected = window
                 await self.send("attachment", **info)
                 return
             if kind == "confirm":
@@ -199,7 +227,7 @@ class Session:
                 text = msg["text"].strip()
             if not text or len(text) > 4000:
                 raise ValueError
-            await self.ask(text)
+            await self.ask(text, msg.get("guide") is True)
         except (
             OSError,
             ValueError,
@@ -226,9 +254,11 @@ class Session:
                 )
             await self.send("error", text=error)
 
-    async def ask(self, text):
+    async def ask(self, text, guide=False):
         started = time.perf_counter()
-        image, self.image = self.image, None
+        image, window = self.image, self.selected
+        self.image = self.selected = None
+        self.lang = language_of(text, self.lang)
         intent = None if image else parse(text, self.lang)
         if intent:
             self.lang = intent.lang
@@ -238,9 +268,12 @@ class Session:
             route = "vision" if image else "model"
             result = ""
             try:
-                async for part in self.brain.stream(text, list(self.history), image):
-                    result += part
-                    await self.send("delta", text=part)
+                if image and window and guide:
+                    result = await self.guide(text, window, image)
+                else:
+                    async for part in self.brain.stream(text, list(self.history), image):
+                        result += part
+                        await self.send("delta", text=part)
                 if not result.strip():
                     raise RuntimeError
             except (ClientError, TimeoutError, RuntimeError, ValueError, KeyError, TypeError):

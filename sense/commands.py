@@ -16,6 +16,78 @@ class Intent:
     lang: str
 
 
+def language_of(text, default):
+    """Choose a voice for free-form turns. Explicit commands carry their own language."""
+    if re.search("[ąćęłńóśźż]", text.lower()):
+        return "pl"
+    words = set(normalize(text).split())
+    en = len(
+        words.intersection(
+            [
+                "a",
+                "and",
+                "are",
+                "can",
+                "could",
+                "describe",
+                "explain",
+                "for",
+                "from",
+                "how",
+                "i",
+                "is",
+                "it",
+                "me",
+                "my",
+                "of",
+                "please",
+                "tell",
+                "that",
+                "the",
+                "this",
+                "to",
+                "what",
+                "when",
+                "where",
+                "why",
+                "with",
+                "you",
+                "your",
+            ]
+        )
+    )
+    pl = len(
+        words.intersection(
+            [
+                "co",
+                "czy",
+                "dla",
+                "do",
+                "dlaczego",
+                "i",
+                "jak",
+                "jaka",
+                "jakie",
+                "jest",
+                "mam",
+                "mi",
+                "mnie",
+                "na",
+                "od",
+                "po",
+                "polsku",
+                "powiedz",
+                "przez",
+                "to",
+                "w",
+                "z",
+                "za",
+            ]
+        )
+    )
+    return "en" if en > pl else "pl" if pl > en else default
+
+
 def normalize(text):
     lower = text.lower().replace("ł", "l")
     plain = "".join(c for c in unicodedata.normalize("NFD", lower) if not unicodedata.combining(c))

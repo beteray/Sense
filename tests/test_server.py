@@ -126,3 +126,42 @@ class Connection(unittest.IsolatedAsyncioTestCase):
             await self.ask("12*7")
             self.assertEqual((await self.get("done"))["text"], "84")
             self.assertEqual(len(self.server.sessions[0].history), 2)
+
+    async def test_guided_action_never_autoexecutes_and_rejects_moved_targets(self):
+        session = self.server.sessions[0]
+        window = {"title": "Test", "pid": 14}
+        meta = {"label": "Dalej", "rect": [10, 10, 20, 20]}
+        choices = {"items": [meta]}
+        preview = {"window": window, "meta": meta, "image": "jpeg", "canInvoke": True}
+        moved = {**preview, "meta": {**meta, "rect": [11, 10, 21, 20]}}
+        calls = [choices, preview, choices, moved]
+        with (
+            patch("sense.desktop.inspect_window", side_effect=calls) as get,
+            patch.object(self.server.brain, "guide", return_value=(1, "Proponuję Dalej.")),
+        ):
+            for idx in range(2):
+                session.selected = window
+                session.image = "jpeg"
+                await self.ws.send_json({"type": "ask", "text": "Chcę kontynuować.", "guide": True})
+                if idx == 0:
+                    self.assertTrue((await self.get("preview"))["token"])
+                    self.assertIn("Dalej", (await self.get("done"))["text"])
+                else:
+                    self.assertIn("zmieniło", (await self.get("done"))["text"])
+            self.assertEqual([x.args[0] for x in get.call_args_list], ["candidates", "click"] * 2)
+
+    async def test_guide_schema_denies_arbitrary_targets(self):
+        async def handler(request):
+            body = await request.json()
+            self.assertEqual(body["format"]["properties"]["index"]["maximum"], 1)
+            return web.json_response({"message": {"content": '{"index":2,"tip":"Click it"}'}})
+
+        app = web.Application()
+        app.router.add_post("/api/chat", handler)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        self.addAsyncCleanup(runner.cleanup)
+        await web.TCPSite(runner, "127.0.0.1", 0).start()
+        self.server.brain.url = f"http://127.0.0.1:{runner.addresses[0][1]}"
+        with self.assertRaises(ValueError):
+            await self.server.brain.guide("Continue", ["Next"], "jpeg")
