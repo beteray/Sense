@@ -39,6 +39,15 @@ class Commands(unittest.TestCase):
                 clock.now.return_value = datetime(2026, 1, 1, hour, 5)
                 self.assertEqual(answer(parse("time")), f"{hour}:05")
 
+    def test_spoken_numbers(self):
+        for text in [
+            "Ile to 42 x 8?",
+            "Ile to czterdzieści dwa razy osiem?",
+            "What is forty two times eight?",
+        ]:
+            self.assertEqual(answer(parse(text)), "336")
+        self.assertEqual(parse("ustaw minutnik na dwadzieścia pięć minut").arg, "1500")
+
     def test_limits(self):
         self.assertEqual(parse("set timer for 99 hours").kind, "invalid_timer")
         self.assertEqual(parse("1/0").kind, "invalid_math")

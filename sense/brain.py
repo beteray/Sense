@@ -6,9 +6,11 @@ import os
 import shutil
 import subprocess
 from contextlib import contextmanager
+from pathlib import Path
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 
+PORTABLE = Path(__file__).resolve().parents[1] / ".tools" / "ollama-0.40.25" / "ollama.exe"
 HOST = "127.0.0.1:11439"
 MODEL = "qwen3-vl:8b"
 SYSTEM = """You are Sense, a local Windows 11 companion. Speak in the user's language (Polish
@@ -21,7 +23,7 @@ The separate command engine accepts exact commands such as “Open Notepad”, �
 
 @contextmanager
 def local_server():
-    exe = shutil.which("ollama")
+    exe = str(PORTABLE) if os.name == "nt" and PORTABLE.exists() else shutil.which("ollama")
     child = None
     if exe:
         child = subprocess.Popen(

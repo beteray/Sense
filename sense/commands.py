@@ -99,23 +99,29 @@ FIXED = {
     for p in group.split("|")
 }
 
-NUMBERS = {
-    "jeden": 1,
-    "jedna": 1,
-    "jedno": 1,
-    "dwa": 2,
-    "dwie": 2,
-    "trzy": 3,
-    "cztery": 4,
-    "piec": 5,
-    "dziesiec": 10,
-    "one": 1,
-    "two": 2,
-    "three": 3,
-    "four": 4,
-    "five": 5,
-    "ten": 10,
-}
+NUMBERS = {"jedna": 1, "jedno": 1, "dwie": 2}
+for digits, tens in [
+    (
+        "zero jeden dwa trzy cztery piec szesc siedem osiem dziewiec dziesiec jedenascie dwanascie trzynascie czternascie pietnascie szesnascie siedemnascie osiemnascie dziewietnascie",
+        "dwadziescia trzydziesci czterdziesci piecdziesiat szescdziesiat siedemdziesiat osiemdziesiat dziewiecdziesiat",
+    ),
+    (
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen",
+        "twenty thirty forty fifty sixty seventy eighty ninety",
+    ),
+]:
+    NUMBERS.update({word: i for i, word in enumerate(digits.split())})
+    for i, word in enumerate(tens.split(), 2):
+        NUMBERS[word] = i * 10
+        for n, unit in enumerate(digits.split()[1:10], 1):
+            NUMBERS[word + " " + unit] = 10 * i + n
+NUMBER = re.compile(r"\b(?:" + "|".join(sorted(NUMBERS, key=len, reverse=True)) + r")\b")
+
+
+def with_digits(text):
+    return NUMBER.sub(lambda m: str(NUMBERS[m[0]]), text)
+
+
 TIMER = re.compile(
     r"(?:(?:ustaw |wlacz |start |set )?(?:a )?(?:minutnik|timer)(?: na| for)? )?(\w{1,8}) (sekund[aye]?|seconds?|minut[aye]?|minutes?|godzin[aye]?|hours?)( timer)?"
 )
@@ -142,7 +148,7 @@ def parse(text, default="pl"):
         return Intent(
             "click" if match[1] in ("kliknij", "click") else "point", match[2].strip('“”"„'), lang
         )
-    match = TIMER.fullmatch(q)
+    match = TIMER.fullmatch(with_digits(q))
     if match and ("minutnik" in q or "timer" in q):
         count = NUMBERS.get(
             match[1], int(match[1]) if match[1].isascii() and match[1].isdecimal() else 0
@@ -159,6 +165,7 @@ def parse(text, default="pl"):
             return Intent("timer", str(count * factor), lang)
         return Intent("invalid_timer", "", lang)
     expr = re.sub(r"^(?:ile (?:to|jest|wynosi)|oblicz|calculate|what is|what's) ", "", q)
+    expr = re.sub(r"(?<=\d)\s*x\s*(?=\d)", "*", with_digits(expr))
     for word, symbol in (
         ("plus", "+"),
         ("minus", "-"),
